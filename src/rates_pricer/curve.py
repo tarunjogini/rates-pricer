@@ -78,4 +78,8 @@ class YieldCurve:
         """Return a new YieldCurve shifted in parallel by bump_bps basis points."""
         shift = bump_bps / 10_000.0
         bumped = tuple(r + shift for r in self.zero_rates)
-        return YieldCurve(tenors=self.tenors, zero_rates=bumped, name=f"{self.name}_{bump_bps:+.1f}bp")
+        return YieldCurve(
+            tenors=self.tenors,
+            zero_rates=bumped,
+            name=f"{self.name}_{bump_bps:+.1f}bp",
+        )

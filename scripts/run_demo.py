@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from rates_pricer import CurveMonitor, InterestRateSwap, MarketQuote, YieldCurve
 
@@ -19,7 +19,12 @@ def main() -> None:
         name="USD_OIS_LIVE",
     )
 
-    swap = InterestRateSwap(notional=10_000_000, fixed_rate=0.0400, maturity_years=5.0, pay_fixed=True)
+    swap = InterestRateSwap(
+        notional=10_000_000,
+        fixed_rate=0.0400,
+        maturity_years=5.0,
+        pay_fixed=True,
+    )
     val = swap.value(live_curve)
 
     print("=== 5Y Payer IRS Valuation (Notional: $10,000,000, Fixed: 4.00%) ===")
@@ -33,16 +38,21 @@ def main() -> None:
     print(f"{'Shock (bps)':>11} | {'PV ($)':>14} | {'PnL ($)':>14} | {'Par Rate':>9}")
     print("-" * 58)
     for row in swap.parallel_scenario_table(live_curve):
-        print(f"{row['shock_bps']:>+11.0f} | {row['pv']:>14,.2f} | {row['pnl']:>14,.2f} | {row['par_rate']:>9.4%}")
+        print(
+            f"{row['shock_bps']:>+11.0f} | {row['pv']:>14,.2f} | "
+            f"{row['pnl']:>14,.2f} | {row['par_rate']:>9.4%}"
+        )
 
     print("\n=== Market Data & SOD Reconciliation Monitor ===")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     quotes = [
         MarketQuote(tenor=2.0, zero_rate=0.0410, timestamp=now - timedelta(minutes=2)),
         MarketQuote(tenor=5.0, zero_rate=0.0430, timestamp=now - timedelta(minutes=25)),
     ]
     monitor = CurveMonitor(max_staleness_seconds=900.0, max_move_bps=25.0)
-    alerts = monitor.check_quotes(quotes, as_of=now) + monitor.compare_to_sod(sod_curve, live_curve)
+    alerts = monitor.check_quotes(quotes, as_of=now) + monitor.compare_to_sod(
+        sod_curve, live_curve
+    )
     if not alerts:
         print("OK — No alerts triggered.")
     else:

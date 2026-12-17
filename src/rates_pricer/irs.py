@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import numpy as np
-
 from rates_pricer.curve import YieldCurve
 
 
@@ -67,7 +65,10 @@ class InterestRateSwap:
         """Return the PV01-scaled fixed-leg annuity per unit notional."""
         pay_dates, alphas = self._schedule(self.fixed_freq)
         return float(
-            sum(alpha * curve.discount_factor(t) for t, alpha in zip(pay_dates, alphas, strict=True))
+            sum(
+                alpha * curve.discount_factor(t)
+                for t, alpha in zip(pay_dates, alphas, strict=True)
+            )
         )
 
     def fixed_leg_pv(self, curve: YieldCurve) -> float:

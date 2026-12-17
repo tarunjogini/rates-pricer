@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import numpy as np
 
@@ -30,7 +30,7 @@ class Alert:
 
 @dataclass(frozen=True)
 class CurveMonitor:
-    """Checks curve quotes for staleness, large SOD-vs-live moves, and invalid discount factors."""
+    """Checks curve quotes for staleness, large SOD-vs-live moves, and invalid inputs."""
 
     max_staleness_seconds: float = 900.0
     max_move_bps: float = 25.0
@@ -43,7 +43,7 @@ class CurveMonitor:
         as_of: datetime | None = None,
     ) -> list[Alert]:
         """Validate raw pillar quotes for staleness and out-of-bounds values."""
-        now = as_of or datetime.now(timezone.utc)
+        now = as_of or datetime.now(UTC)
         alerts: list[Alert] = []
         for q in quotes:
             if not np.isfinite(q.zero_rate):
@@ -62,7 +62,10 @@ class CurveMonitor:
                     Alert(
                         severity="WARNING",
                         code="STALE_QUOTE",
-                        message=f"Tenor {q.tenor}Y quote is {age_s:.0f}s old (limit {self.max_staleness_seconds:.0f}s).",
+                        message=(
+                            f"Tenor {q.tenor}Y quote is {age_s:.0f}s old "
+                            f"(limit {self.max_staleness_seconds:.0f}s)."
+                        ),
                     )
                 )
 
@@ -71,7 +74,10 @@ class CurveMonitor:
                     Alert(
                         severity="CRITICAL",
                         code="OUT_OF_RANGE_QUOTE",
-                        message=f"Tenor {q.tenor}Y rate {q.zero_rate:.4%} outside [{self.min_zero_rate:.2%}, {self.max_zero_rate:.2%}].",
+                        message=(
+                            f"Tenor {q.tenor}Y rate {q.zero_rate:.4%} outside "
+                            f"[{self.min_zero_rate:.2%}, {self.max_zero_rate:.2%}]."
+                        ),
                     )
                 )
         return alerts
@@ -88,14 +94,22 @@ class CurveMonitor:
             ]
 
         alerts: list[Alert] = []
-        for t, r_sod, r_live in zip(sod_curve.tenors, sod_curve.zero_rates, live_curve.zero_rates, strict=True):
+        for t, r_sod, r_live in zip(
+            sod_curve.tenors,
+            sod_curve.zero_rates,
+            live_curve.zero_rates,
+            strict=True,
+        ):
             move_bps = (r_live - r_sod) * 10_000.0
             if abs(move_bps) > self.max_move_bps:
                 alerts.append(
                     Alert(
                         severity="WARNING",
                         code="LARGE_CURVE_MOVE",
-                        message=f"Tenor {t}Y moved {move_bps:+.1f} bps vs SOD (threshold {self.max_move_bps:.1f} bps).",
+                        message=(
+                            f"Tenor {t}Y moved {move_bps:+.1f} bps vs SOD "
+                            f"(threshold {self.max_move_bps:.1f} bps)."
+                        ),
                     )
                 )
         return alerts

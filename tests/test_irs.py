@@ -20,15 +20,21 @@ def test_par_swap_has_zero_pv() -> None:
 
 def test_payer_and_receiver_swap_are_equal_and_opposite() -> None:
     curve = YieldCurve.flat(0.042)
-    payer = InterestRateSwap(notional=5_000_000, fixed_rate=0.038, maturity_years=7.0, pay_fixed=True)
-    receiver = InterestRateSwap(notional=5_000_000, fixed_rate=0.038, maturity_years=7.0, pay_fixed=False)
+    payer = InterestRateSwap(
+        notional=5_000_000, fixed_rate=0.038, maturity_years=7.0, pay_fixed=True
+    )
+    receiver = InterestRateSwap(
+        notional=5_000_000, fixed_rate=0.038, maturity_years=7.0, pay_fixed=False
+    )
     assert payer.pv(curve) == pytest.approx(-receiver.pv(curve), abs=1e-9)
     assert payer.dv01(curve) == pytest.approx(-receiver.dv01(curve), abs=1e-9)
 
 
 def test_payer_swap_has_positive_dv01() -> None:
     curve = YieldCurve.flat(0.04)
-    swap = InterestRateSwap(notional=10_000_000, fixed_rate=0.04, maturity_years=5.0, pay_fixed=True)
+    swap = InterestRateSwap(
+        notional=10_000_000, fixed_rate=0.04, maturity_years=5.0, pay_fixed=True
+    )
     assert swap.dv01(curve) > 0.0
 
 
@@ -42,7 +48,10 @@ def test_scenario_table_zero_shock_matches_base_pv() -> None:
 
 
 def test_pricing_performance_benchmark() -> None:
-    curve = YieldCurve(tenors=(0.5, 1.0, 2.0, 5.0, 10.0), zero_rates=(0.04, 0.041, 0.042, 0.043, 0.044))
+    curve = YieldCurve(
+        tenors=(0.5, 1.0, 2.0, 5.0, 10.0),
+        zero_rates=(0.04, 0.041, 0.042, 0.043, 0.044),
+    )
     swap = InterestRateSwap(notional=10_000_000, fixed_rate=0.042, maturity_years=10.0)
     start = time.perf_counter()
     for _ in range(500):

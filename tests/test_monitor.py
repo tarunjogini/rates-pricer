@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from rates_pricer import CurveMonitor, MarketQuote, YieldCurve
 
 
 def test_monitor_flags_stale_and_out_of_range_quotes() -> None:
-    now = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
     quotes = [
         MarketQuote(tenor=2.0, zero_rate=0.04, timestamp=now - timedelta(minutes=2)),
         MarketQuote(tenor=5.0, zero_rate=0.04, timestamp=now - timedelta(minutes=20)),
